@@ -1,0 +1,10 @@
+{
+  "name": "Remix xLaunch Agent Harness Mobile",
+  "description": "Mobile agent harness for automated work orchestration with offline-first sync, biometric security, push notifications, and one-handed reachability.",
+  "requestFramePermissions": [
+    "notifications"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
