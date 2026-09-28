@@ -385,9 +385,10 @@ export const DEFAULT_SECURITY: SecurityConfig = {
 export const DEFAULT_CLUSTER: HarnessClusterConfig = {
   // Default control plane: the local Latch Orchestrator (server/index.ts).
   // Point this at https://harness.xlaunch.work/api/v1 for the hosted cluster.
-  endpoint: 'http://127.0.0.1:8785/api/v1',
+  endpoint: 'https://latch.gridframes.app/api/v1',
   isDemoMode: true,
   apiKey: 'xl_live_demotoken_7f92b4981a',
+  authMode: 'signin',
   clusterRegion: 'Local Control Plane (127.0.0.1)',
   status: 'connected',
   lastPingMs: 24,

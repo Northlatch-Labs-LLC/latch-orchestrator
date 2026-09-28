@@ -63,7 +63,7 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
 
   const handleSaveCluster = (e: React.FormEvent) => {
     e.preventDefault();
-    onUpdateCluster({ endpoint: customEndpoint, apiKey: customKey, isDemoMode: false });
+    onUpdateCluster({ endpoint: customEndpoint, apiKey: customKey, isDemoMode: false, authMode: customKey ? 'operator' : 'signin' });
     setSavedCluster(true);
     setTimeout(() => setSavedCluster(false), 2000);
   };
@@ -330,6 +330,24 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
       {/* SECTION 3: CLUSTER SETTINGS */}
       {activeSection === 'cluster' && (
         <div className="space-y-3.5 animate-in fade-in duration-150">
+          {/* Session: who the app is attached as, and the way out. */}
+          <div className="p-4 rounded-3xl bg-slate-900 border border-slate-800">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-bold text-xs text-white">Session</h3>
+                <p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                  {clusterConfig.isDemoMode ? 'Demo mode — local simulation' : 'Signed in as operator'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onUpdateCluster({ apiKey: '', isDemoMode: true, authMode: 'signin' })}
+                className="px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-500/20 text-xs font-mono font-medium transition cursor-pointer"
+              >
+                Sign out
+              </button>
+            </div>
+          </div>
           <div className="p-4 rounded-3xl bg-slate-900 border border-slate-800 space-y-3.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -350,7 +368,7 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
                   const next = !clusterConfig.isDemoMode;
                   onUpdateCluster({
                     isDemoMode: next,
-                    endpoint: next ? 'https://harness.xlaunch.work/api/v1' : customEndpoint,
+                    endpoint: next ? customEndpoint || 'https://latch.gridframes.app/api/v1' : customEndpoint,
                   });
                 }}
                 className={`px-2.5 py-1 rounded-xl text-xs font-mono font-medium transition cursor-pointer ${

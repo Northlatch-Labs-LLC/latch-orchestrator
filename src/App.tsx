@@ -39,6 +39,7 @@ import { TasksView } from './components/views/TasksView';
 import { HarnessView } from './components/views/HarnessView';
 import { ApprovalsView } from './components/views/ApprovalsView';
 import { AccountSettingsView } from './components/views/AccountSettingsView';
+import { SignInView } from './components/views/SignInView';
 
 // Header icons
 import { Bell, ShieldCheck } from 'lucide-react';
@@ -267,6 +268,14 @@ export default function App() {
   ).length;
 
   const unreadNotifsCount = notifications.filter(n => !n.isRead).length;
+
+  // Auth gate: the app opens locked. The operator signs in once (the token is
+  // validated against the live cluster inside SignInView before anything is
+  // stored); demo mode stays available with zero credentials. Sign-out returns
+  // here with the token cleared.
+  if (clusterConfig.authMode === 'signin') {
+    return <SignInView onSignedIn={cfg => setClusterConfig(cfg)} />;
+  }
 
   return (
     <DeviceFrame

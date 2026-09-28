@@ -117,6 +117,8 @@ export interface HarnessClusterConfig {
   endpoint: string;
   isDemoMode: boolean;
   apiKey: string;
+  /** Auth surface state: signin (locked), demo (local simulation), operator (live cluster). */
+  authMode?: 'signin' | 'demo' | 'operator';
   clusterRegion: string;
   status: 'connected' | 'offline' | 'reconnecting';
   lastPingMs: number;
