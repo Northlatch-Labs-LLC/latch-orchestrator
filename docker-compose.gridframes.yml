@@ -78,6 +78,11 @@ services:
     environment:
       LATCH_MOCK_PORT: "8787"
       LATCH_MOCK_SESSION_CAP_USD: "5"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/v1/models').then(r=>process.exit(r.status===401?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     networks:
       - default
     profiles:
