@@ -5,7 +5,7 @@
  * deletion of history breaks chain verification.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, appendFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, appendFileSync, writeFileSync, renameSync, fsyncSync, openSync, closeSync } from 'node:fs';
 import path from 'node:path';
 
 import { AgentHarness, AuditRecord, OrchestrationTask, PushNotificationItem } from './types';
@@ -70,7 +70,18 @@ export class Store {
   }
 
   private persist(): void {
-    writeFileSync(this.statePath, JSON.stringify(this.state, null, 2));
+    // Atomic snapshot: write to a sibling temp file, fsync, then rename over
+    // state.json — a crash mid-write can never leave a torn state file (the
+    // old-integrity guarantee the JSONL audit already has by being append-only).
+    const tmp = this.statePath + '.tmp';
+    const fd = openSync(tmp, 'w');
+    try {
+      writeFileSync(fd, JSON.stringify(this.state, null, 2));
+      fsyncSync(fd);
+    } finally {
+      closeSync(fd);
+    }
+    renameSync(tmp, this.statePath);
   }
 
   private loadAuditTail(): void {

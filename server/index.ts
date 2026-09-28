@@ -21,7 +21,8 @@
  * the mobile app's demo token (unless ALLOW_DEMO_KEY=false). SSE authenticates
  * with `?api_key=` (EventSource cannot set headers).
  */
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
+import path from 'node:path';
 import express, { NextFunction, Request, Response } from 'express';
 
 import { HarnessType, OrchestrationTask, PendingAction } from './types';
@@ -33,14 +34,25 @@ const PORT = Number(process.env.PORT || 8785);
 const DEMO_TOKEN = 'xl_live_demotoken_7f92b4981a';
 const VERSION = '1.0.0';
 const BOOT_TS = Date.now();
+const IS_PROD = process.env.NODE_ENV === 'production';
 
 const store = new Store();
 const app = express();
+app.disable('x-powered-by');
 app.use(express.json({ limit: '2mb' }));
 
-// ---- CORS (the PWA may be served from any origin in dev) -------------------
+// ---- security headers + CORS ------------------------------------------------
+const APP_ORIGIN = process.env.APP_ORIGIN || ''; // e.g. https://latch.gridframes.app
 app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  // Same-origin deploys (PWA served by this process) need no CORS at all;
+  // dev (vite :3000 -> :8785) and pinned production origins are allow-listed.
+  const allow = APP_ORIGIN ? APP_ORIGIN : req.headers.origin || '*';
+  res.setHeader('Access-Control-Allow-Origin', allow);
+  if (APP_ORIGIN) res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Headers', 'authorization, content-type');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   if (req.method === 'OPTIONS') {
@@ -51,12 +63,25 @@ app.use((req, res, next) => {
 });
 
 // ---- auth -------------------------------------------------------------------
+function safeEqual(a: string, b: string): boolean {
+  // Constant-time compare; length leak is acceptable for random tokens.
+  if (a.length !== b.length) return false;
+  try {
+    return timingSafeEqual(Buffer.from(a), Buffer.from(b));
+  } catch {
+    return false;
+  }
+}
+
 function authorized(req: Request): boolean {
   const key = (req.get('authorization') || '').replace(/^Bearer\s+/i, '').trim() ||
     (req.query.api_key as string | undefined)?.trim() || '';
-  if (!key) return !process.env.ORCHESTRATOR_API_KEY; // open in bare local dev
-  if (key === process.env.ORCHESTRATOR_API_KEY) return true;
-  if (key === DEMO_TOKEN && process.env.ALLOW_DEMO_KEY !== 'false') return true;
+  const orchestratorKey = process.env.ORCHESTRATOR_API_KEY || '';
+  // Production requires a configured key — never open, demo token disabled.
+  if (IS_PROD && !orchestratorKey) return false;
+  if (!key) return !orchestratorKey; // open in bare local dev only
+  if (orchestratorKey && safeEqual(key, orchestratorKey)) return true;
+  if (!IS_PROD && key === DEMO_TOKEN && process.env.ALLOW_DEMO_KEY !== 'false') return true;
   return false;
 }
 
@@ -422,18 +447,48 @@ TaskRunner.emitter = (event) => broadcast(event);
 TaskRunner.recover(store, () => pickExecutor());
 setInterval(refreshHarnessTelemetry, 5000);
 
-if (process.env.ORCHESTRATOR_STANDALONE !== 'false') {
-  const server = app.listen(PORT, () => {
-    // eslint-disable-next-line no-console
-    console.log(`[latch-orchestrator] control plane on http://127.0.0.1:${PORT}/api/v1 (executor: ${pickExecutor().name})`);
+// Unauthenticated edge healthcheck (Traefik/Docker probes never see the API).
+app.get('/healthz', (_req, res) => {
+  res.json({ orchestrator: 'ok', version: VERSION, uptimeMs: Date.now() - BOOT_TS, executor: pickExecutor().name });
+});
+
+// Production: serve the built PWA from this same origin (no CORS surface,
+// one container, SSE-first). Dev keeps vite :3000 as the web surface.
+if (IS_PROD) {
+  const dist = path.join(import.meta.dirname, '..', 'dist');
+  app.use(express.static(dist));
+  app.get(/^\/(?!api\/).*/, (_req, res) => {
+    res.sendFile(path.join(dist, 'index.html'));
   });
-  server.on('error', (e: NodeJS.ErrnoException) => {
+}
+
+let httpServer: import('node:http').Server | undefined;
+
+if (process.env.ORCHESTRATOR_STANDALONE !== 'false') {
+  httpServer = app.listen(PORT, () => {
+    // eslint-disable-next-line no-console
+    console.log(`[latch-orchestrator] control plane on http://127.0.0.1:${PORT}/api/v1 (executor: ${pickExecutor().name}${IS_PROD ? ', prod' : ''})`);
+  });
+  httpServer.on('error', (e: NodeJS.ErrnoException) => {
     if (e.code === 'EADDRINUSE') {
       // eslint-disable-next-line no-console
       console.error(`[latch-orchestrator] port ${PORT} in use — is another control plane already running?`);
       process.exit(1);
     }
   });
+
+  // Graceful shutdown: stop accepting, drain SSE + in-flight requests, flush.
+  const shutdown = (signal: string) => {
+    // eslint-disable-next-line no-console
+    console.log(`[latch-orchestrator] ${signal} — draining`);
+    for (const client of sseClients) {
+      try { client.end(); } catch { /* already gone */ }
+    }
+    httpServer?.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 5000).unref();
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
 // Silence unused-param lint in the global error fallthrough.

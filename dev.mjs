@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 // Dev runner — orchestrator control plane + PWA side by side, one terminal.
 //   node dev.mjs        (or: npm run dev)
-import { spawn, type ChildProcess } from 'node:child_process';
+// Plain ESM: no TypeScript syntax in .mjs (Node's parser rejects inline
+// `type` imports here — Bun tolerates them, which is how it slipped in).
+import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
-const specs: [string, string, string[]][] = [
+const specs = [
   ['orchestrator', 'npx', ['tsx', 'watch', 'server/index.ts']],
   ['web', 'npx', ['vite', '--port=3000', '--host=0.0.0.0']],
 ];
 
-const children: ChildProcess[] = [];
+const children = [];
 let shuttingDown = false;
 
 for (const [name, cmd, args] of specs) {

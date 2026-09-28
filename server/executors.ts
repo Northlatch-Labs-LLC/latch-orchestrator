@@ -12,7 +12,7 @@
  * Both honor pause/resume, cancellation, and the approval gate contract.
  */
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { HarnessType, OrchestrationTask, TaskExecutor, TaskRunContext } from './types';
@@ -205,15 +205,88 @@ export class LatchExecutor implements TaskExecutor {
     return existsSync(this.bin);
   }
 
+  /**
+   * Mirror the launcher's provider-config contract (scripts/latch.mjs in the
+   * latch repo): catalog GET /v1/models with a 3s budget, deterministic
+   * fallback, single shared config file (0600), per-task data dir so
+   * concurrent harness processes never share session state.
+   */
+  private providerConfigCache: { configFile: string; dataDir: string } | undefined;
+
+  private async ensureProviderConfig(ctx: TaskRunContext): Promise<{ configFile: string; dataDir: string }> {
+    if (this.providerConfigCache) return this.providerConfigCache;
+
+    const FALLBACK_MODELS = ['latch-small', 'latch-large'];
+    let models = FALLBACK_MODELS;
+    let live = false;
+    const gateway = (this.gatewayUrl || '').replace(/\/+$/, '');
+    if (gateway && this.apiKey) {
+      try {
+        const res = await fetch(`${gateway}/v1/models`, {
+          headers: { authorization: `Bearer ${this.apiKey}` },
+          signal: AbortSignal.timeout(3000),
+        });
+        if (res.ok) {
+          const catalog = await res.json() as { data?: { id?: unknown }[] };
+          const ids = (catalog.data ?? []).map((m) => m?.id).filter((id): id is string => typeof id === 'string' && id.length > 0);
+          if (ids.length > 0) { models = ids; live = true; }
+        }
+      } catch {
+        // unreachable gateway: fallback models (the harness will surface the
+        // provider error itself — we never invent a catalog)
+      }
+    }
+    ctx.log('info', 'latch_executor', `gateway catalog ${live ? 'live' : 'fallback'}: ${models.join(', ')}`);
+
+    const root = process.env.DATA_DIR || path.join(import.meta.dirname, 'data');
+    const configDir = path.join(root, 'latch-config');
+    mkdirSync(configDir, { recursive: true });
+    const configFile = path.join(configDir, 'provider_config.json');
+    const config = {
+      schemaVersion: 1,
+      config: {
+        providerOrder: ['latch-gateway'],
+        providerConfigRules: {
+          providerRules: [{
+            providerId: 'latch-gateway',
+            config: {
+              group: 'standard-personal',
+              access: { type: 'api-key', apiKey: this.apiKey || 'unset' },
+              api: { type: 'openai-chat-completions', baseUrl: `${gateway}/v1` },
+              personalModelIds: models,
+              modelOrder: models,
+              visibility: 'visible',
+            },
+          }],
+        },
+        modelConfigRules: { providerModelRules: [], manualProviderModelRules: [] },
+        defaultModelSelection: { providerId: 'latch-gateway', modelId: models[0] },
+      },
+    };
+    writeFileSync(configFile, JSON.stringify(config, null, 2) + '\n', { mode: 0o600 });
+
+    const dataDir = path.join(root, 'harness-home');
+    mkdirSync(dataDir, { recursive: true });
+    this.providerConfigCache = { configFile, dataDir };
+    return this.providerConfigCache;
+  }
+
   async run(ctx: TaskRunContext): Promise<void> {
     const task = ctx.task;
     const ws = ctx.workspace;
     ctx.log('info', 'latch_executor', `Launching Latch harness headless in ${ws}`);
 
+    // The harness binary consumes a provider config (the launcher's contract):
+    // fetch the live catalog from the gateway (3s budget, fallback models),
+    // write it once per process, and point the binary at it via env.
+    const { configFile, dataDir } = await this.ensureProviderConfig(ctx);
+
     const env: NodeJS.ProcessEnv = {
       ...process.env,
       LATCH_API_KEY: this.apiKey,
       ...(this.gatewayUrl ? { LATCH_GATEWAY_URL: this.gatewayUrl } : {}),
+      ZCODE_DATA_BASE_DIR: dataDir,
+      ZCODE_PERSONAL_PROVIDER_CONFIG_FILE: configFile,
     };
 
     // Baseline commit so the final `git diff HEAD` is the agent's real output.

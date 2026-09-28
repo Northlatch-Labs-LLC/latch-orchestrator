@@ -1,0 +1,84 @@
+# GridFrames deployment compose — gf-host edge pattern (Traefik + letsencrypt)
+# /data/latch-orchestrator/ holds .env (0600), source/, and the data volume.
+name: latch-orchestrator
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+networks:
+  default:
+    name: latch-orchestrator-internal
+  edge:
+    external: true
+    name: xlaunch
+
+volumes:
+  orchdata:
+    name: latch_orchestrator_data
+
+services:
+  orchestrator:
+    image: localhost:5000/northlatch/latch-orchestrator:1.0.0
+    container_name: latch-orchestrator
+    restart: unless-stopped
+    logging: *default-logging
+    env_file:
+      - /data/latch-orchestrator/.env
+    environment:
+      NODE_ENV: production
+      PORT: "8785"
+      APP_ORIGIN: https://latch.gridframes.app
+      DATA_DIR: /data
+      # Demo cluster: the REAL harness binary runs against the local mock
+      # gateway (profile demo) — full product loop, zero credentials.
+      # Production: LATCH_GATEWAY_URL=https://gateway.xlaunch.work + key.
+      EXECUTOR: ${EXECUTOR:-latch}
+      LATCH_BIN: /usr/local/bin/latch-harness
+      LATCH_GATEWAY_URL: ${LATCH_GATEWAY_URL:-http://latch-mock-gateway:8787}
+      LATCH_API_KEY: ${LATCH_API_KEY:-latch-key-pro}
+    volumes:
+      - orchdata:/data
+    networks:
+      - default
+      - edge
+    labels:
+      - traefik.enable=true
+      # The container lives on two networks; pin the edge network so the docker
+      # provider never resolves the backend onto the unroutable internal one.
+      - traefik.docker.network=xlaunch
+      - traefik.http.routers.latch-orch.rule=Host(`latch.gridframes.app`)
+      - traefik.http.routers.latch-orch.entrypoints=https
+      - traefik.http.routers.latch-orch.tls=true
+      - traefik.http.routers.latch-orch.tls.certresolver=letsencrypt
+      - traefik.http.routers.latch-orch-http.rule=Host(`latch.gridframes.app`)
+      - traefik.http.routers.latch-orch-http.entrypoints=http
+      - traefik.http.routers.latch-orch-http.middlewares=latch-orch-redirect
+      - traefik.http.middlewares.latch-orch-redirect.redirectscheme.scheme=https
+      - traefik.http.middlewares.latch-orch-redirect.redirectscheme.permanent=true
+      - traefik.http.services.latch-orch.loadbalancer.server.port=8785
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1536m
+
+  # Demo-profile metered gateway — the SAME contract as the production
+  # gateway (401 without key, metered completions, spend caps). Proves the
+  # full product loop without credentials; remove the profile for
+  # production-only deploys.
+  latch-mock-gateway:
+    image: localhost:5000/northlatch/latch-orchestrator:1.0.0
+    container_name: latch-mock-gateway
+    restart: unless-stopped
+    logging: *default-logging
+    command: ["npx", "tsx", "scripts/latch-mock-gateway.mts"]
+    environment:
+      LATCH_MOCK_PORT: "8787"
+      LATCH_MOCK_SESSION_CAP_USD: "5"
+    networks:
+      - default
+    profiles:
+      - demo
