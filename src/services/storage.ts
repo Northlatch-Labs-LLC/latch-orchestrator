@@ -383,9 +383,9 @@ export const DEFAULT_SECURITY: SecurityConfig = {
 };
 
 export const DEFAULT_CLUSTER: HarnessClusterConfig = {
-  // Default control plane: the local Latch Orchestrator (server/index.ts).
-  // Point this at https://latch.gridframes.app/api/v1 for the hosted cluster.
-  endpoint: 'https://latch.gridframes.app/api/v1',
+  // Default control plane: the Latch Orchestrator on gridframes (team Orchestrator).
+  // Canonical URL is the xlaunch.work zone; latch.gridframes.app 301s here.
+  endpoint: 'https://latch.xlaunch.work/api/v1',
   isDemoMode: true,
   apiKey: 'xl_live_demotoken_7f92b4981a',
   authMode: 'signin',

@@ -15,7 +15,7 @@ then unify. Honest, no spin. Companion: DECISIONS.md.
 | W6 | Product-shaping choices made silently (Expo stack, PWA retirement, demo-token lockout) | Founder's trust, explicitly called out | FIXED (DECISIONS.md; FR/EC protocol) |
 | W7 | Took the Synapse deploy to the edge of launch before the founder re-fenced fronts | Attention split across products during a Latch-critical window | Front discipline since enforced |
 | W8 | Left "xLaunch" strings in the designed app's UI | Brand drift in the product surface | FIXED (v1 Step 3 brand sweep; zero xLaunch strings in src/ + index.html) |
-| W9 | Deployed Latch onto the gridframes provider's SHARED edge host (shared registry namespace, shared deploy keys, shared wildcard DNS) | gridframes.app is a service provider, not Northlatch infra; Latch was mandated its own NEW Northlatch team account (Northlatch Ops + Northlatch Labs are at allocation max). Wrong isolation boundary and wrong ownership from the first rsync | **Open — migrate to the new Northlatch team account, then strip every Latch artifact from the shared host** |
+| W9 | Deployed Latch onto the gridframes provider's SHARED edge host (shared registry namespace, shared deploy keys, shared wildcard DNS) | gridframes.app is a service provider, not Northlatch infra; Latch was mandated its own NEW Northlatch team account (Northlatch Ops + Northlatch Labs are at allocation max). Wrong isolation boundary and wrong ownership from the first rsync | **FIXED 2026-09-29 — Latch redeployed on the Orchestrator account's own machine (gf-29-latch) at https://latch.xlaunch.work; every Latch artifact stripped from the shared host** |
 
 ## The right decisions (keep)
 

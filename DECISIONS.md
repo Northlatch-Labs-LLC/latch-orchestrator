@@ -5,6 +5,26 @@ Nothing product-shaping gets decided silently. New entries on top.
 
 ## 2026-09-29
 
+- **FR-4** Domain ruling (founder order): Latch serves at
+  **https://latch.xlaunch.work** — Northlatch solution on the Northlatch
+  zone; gridframes.app remains the service provider only. Edge router
+  `/data/xlaunch/proxy/dynamic/latch.yaml` (Cloudflare wildcard → gridframes
+  edge → machine); `latch.gridframes.app` 301s to the zone name permanently.
+- **FR-5** Latch runs on the gridframes **Orchestrator team account**
+  (ops@northlatch.dev, $25/mo Team plan) under its own rented machine —
+  provisioned as GridFrames support per founder order ("create the access
+  and the necessary for Latch as Gridframes support"): Incus VM `gf-29-latch`
+  on the provider host, per-team bridge `gf-team-29`, machine row (m-2)
+  registered, server attached via the standard API with the dedicated
+  `latch-deploy` key. Shared-host deployment fully removed (W9 closed).
+- **EC-7** Machine size **m-2** (1 vCPU / 2 GB / 20 GB), not the $6 m-1:
+  the on-machine Docker build path (npm ci + vite) OOMs at 1 GB. Founder
+  can downsize later; the running container is capped at 1.0 CPU / 1536 MB.
+- **EC-8** Image delivery is `docker save | docker load` from the gridframes
+  host registry to the machine. Git-based platform builds are blocked by the
+  229 MB SEA engine binary (GitHub 100 MB hard limit; LFS/release-assets are
+  the Phase-2 options). Deployment story: support-side rebuild → load →
+  service restart.
 - **FR-3** Infrastructure ownership (founder ruling, verbatim intent):
   gridframes.app is a **service provider**, NOT Northlatch infrastructure.
   Latch is a Northlatch solution and must run under its own **NEW Northlatch
