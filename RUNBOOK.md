@@ -27,22 +27,24 @@
   MCP endpoint `https://gridframes.app/mcp` (45 tools).
 
 ## Phone app
-- The installed APK still defaults to `latch.gridframes.app`. Either change
-  the endpoint in the app (Account → Cluster → custom endpoint
-  `https://latch.xlaunch.work/api/v1`) and sign in again, or install the
-  next APK build (source default is now latch.xlaunch.work).
+- **Current APK: `~/Desktop/Latch-1.0.1.apk`** (signed, Northlatch cert) —
+  defaults to `https://latch.xlaunch.work/api/v1`; install over the old one.
+- The previous APK defaults to the old address: either update the endpoint
+  in-app (Account → Cluster) or install 1.0.1.
 - Task execution needs `LATCH_API_KEY` (your unified gateway key) in the
   service env — until then task launches fail with a clean gateway 401.
 
 ## Backup / restore
+- **On-machine daily backup (automatic):** root cron on gf-29-latch, 03:30,
+  `/var/backups/latch/state-YYYY-MM-DD.tar.gz`, 7-day rotation. Verified
+  live 2026-09-29.
 - v1 state archive (pre-migration, audit chain of 12 records, restore-drill
   verified): `/data/latch-orchestrator/backups/state-2026-09-29.tar.gz` on
   the gridframes host — kept until founder sign-off, then delete.
-- Current instance: fresh ledger (new deployment = new genesis). Volume
-  backup via the machine: gf-host → `ssh xlaunch@10.52.174.110` →
-  `docker exec latch-orchestrator… tar czf - -C /data .`
-  Platform-managed scheduled volume backups: follow-up (supported by the
-  platform; not yet configured).
+- Current instance: fresh ledger (new deployment = new genesis).
+- Restore: stop the service, replace the volume contents from a tar
+  (`docker exec latch-orchestrator… tar xzf - -C /data`), start; the audit
+  ledger self-verifies on boot (GET /api/v1/audit → chainOk).
 
 ## Rollback a bad release
 Build the new image on the gridframes host (support path: rsync source +

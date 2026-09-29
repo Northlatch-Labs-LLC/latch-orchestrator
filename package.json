@@ -1,7 +1,7 @@
 {
   "name": "xlaunch-agent-harness-mobile",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "Latch Orchestrator — mobile agent harness + control plane for automated work orchestration with offline-first sync, biometric approvals, and an audited task fleet.",
   "scripts": {

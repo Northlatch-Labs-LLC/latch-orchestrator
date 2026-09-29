@@ -22,7 +22,7 @@ const STORAGE_KEYS = {
 
 export const DEFAULT_USER_ACCOUNT: UserAccount = {
   name: 'Alex Vance',
-  email: 'operator@latch.gridframes.app',
+  email: 'operator@latch.xlaunch.work',
   role: 'Lead Infrastructure Engineer',
   plan: 'Enterprise Dedicated',
   organization: 'Apex Engineering Corp',
