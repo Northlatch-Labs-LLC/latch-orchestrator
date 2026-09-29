@@ -31,7 +31,7 @@ import { NewTaskSheet } from './components/NewTaskSheet';
 import { TaskDetailSheet } from './components/TaskDetailSheet';
 import { ApprovalSheet } from './components/ApprovalSheet';
 import { NotificationDrawer } from './components/NotificationDrawer';
-import { XLaunchLogo } from './components/XLaunchLogo';
+import { LatchLogo } from './components/LatchLogo';
 
 // Views
 import { DashboardView } from './components/views/DashboardView';
@@ -83,7 +83,7 @@ export default function App() {
   const [isBiometricLocked, setIsBiometricLocked] = useState<boolean>(() =>
     BiometricService.isLocked()
   );
-  const [biometricReason, setBiometricReason] = useState<string>('Unlock xLaunch Agent Harness');
+  const [biometricReason, setBiometricReason] = useState<string>('Unlock Latch Orchestrator');
   const [biometricSuccessAction, setBiometricSuccessAction] = useState<(() => void) | null>(null);
 
   // Auto-sync pending actions on reconnect
@@ -295,10 +295,10 @@ export default function App() {
             className="flex items-center gap-2.5 hover:opacity-90 transition cursor-pointer select-none"
             title="Return to Live Telemetry"
           >
-            <XLaunchLogo size={24} />
+            <LatchLogo size={24} />
             <div className="flex items-center">
               <span className="font-mono font-bold text-sm tracking-tight text-white">
-                xlaunch
+                latch
               </span>
               <span className="text-emerald-400 font-mono font-bold text-sm">.work</span>
             </div>

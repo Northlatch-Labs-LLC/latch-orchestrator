@@ -58,7 +58,7 @@ export const DeviceFrame: React.FC<DeviceFrameProps> = ({
             </svg>
           </div>
           <span className="font-mono font-bold text-xs tracking-tight text-white">
-            xlaunch<span className="text-emerald-400">.work</span>
+            latch<span className="text-emerald-400">.work</span>
           </span>
         </div>
 
@@ -144,7 +144,7 @@ export const DeviceFrame: React.FC<DeviceFrameProps> = ({
                 {platform === 'ios' ? (
                   <div className="flex items-center justify-between px-3 py-0.5 rounded-full bg-black border border-slate-800 min-w-[100px] h-6">
                     <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    <span className="text-[9px] font-mono text-emerald-300">xLaunch</span>
+                    <span className="text-[9px] font-mono text-emerald-300">Latch</span>
                     <div className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
                   </div>
                 ) : (

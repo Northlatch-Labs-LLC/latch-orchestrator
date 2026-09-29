@@ -9,20 +9,20 @@ import {
 } from '../types';
 
 const STORAGE_KEYS = {
-  TASKS: 'xlaunch_tasks_v1',
-  HARNESSES: 'xlaunch_harnesses_v1',
-  NOTIFICATIONS: 'xlaunch_notifications_v1',
-  PENDING_ACTIONS: 'xlaunch_pending_actions_v1',
-  SECURITY: 'xlaunch_security_config_v1',
-  CLUSTER: 'xlaunch_cluster_config_v1',
-  THEME: 'xlaunch_theme_mode_v1',
-  DEVICE: 'xlaunch_device_mode_v1',
-  USER_ACCOUNT: 'xlaunch_user_account_v1',
+  TASKS: 'latch_tasks_v1',
+  HARNESSES: 'latch_harnesses_v1',
+  NOTIFICATIONS: 'latch_notifications_v1',
+  PENDING_ACTIONS: 'latch_pending_actions_v1',
+  SECURITY: 'latch_security_config_v1',
+  CLUSTER: 'latch_cluster_config_v1',
+  THEME: 'latch_theme_mode_v1',
+  DEVICE: 'latch_device_mode_v1',
+  USER_ACCOUNT: 'latch_user_account_v1',
 };
 
 export const DEFAULT_USER_ACCOUNT: UserAccount = {
   name: 'Alex Vance',
-  email: 'alex@xlaunch.work',
+  email: 'operator@latch.gridframes.app',
   role: 'Lead Infrastructure Engineer',
   plan: 'Enterprise Dedicated',
   organization: 'Apex Engineering Corp',
@@ -31,7 +31,7 @@ export const DEFAULT_USER_ACCOUNT: UserAccount = {
   activeSessions: 2,
 };
 
-// Initial realistic harnesses mirroring xLaunch infrastructure
+// Initial realistic harnesses mirroring the Latch cluster
 export const INITIAL_HARNESSES: AgentHarness[] = [
   {
     id: 'harn-browser-01',
@@ -384,7 +384,7 @@ export const DEFAULT_SECURITY: SecurityConfig = {
 
 export const DEFAULT_CLUSTER: HarnessClusterConfig = {
   // Default control plane: the local Latch Orchestrator (server/index.ts).
-  // Point this at https://harness.xlaunch.work/api/v1 for the hosted cluster.
+  // Point this at https://latch.gridframes.app/api/v1 for the hosted cluster.
   endpoint: 'https://latch.gridframes.app/api/v1',
   isDemoMode: true,
   apiKey: 'xl_live_demotoken_7f92b4981a',

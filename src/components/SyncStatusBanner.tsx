@@ -41,7 +41,7 @@ export const SyncStatusBanner: React.FC<SyncStatusBannerProps> = ({
             <div className="flex items-center gap-2 text-slate-300 truncate">
               <span className="flex items-center gap-1 text-[11px] font-mono text-emerald-400">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>{clusterConfig.isDemoMode ? 'Demo Cluster' : 'Live xLaunch'}</span>
+                <span>{clusterConfig.isDemoMode ? 'Demo Cluster' : 'Live Latch'}</span>
               </span>
               <span className="text-[10px] text-slate-500 font-mono hidden xs:inline">
                 {clusterConfig.lastPingMs}ms
@@ -69,7 +69,7 @@ export const SyncStatusBanner: React.FC<SyncStatusBannerProps> = ({
               className={`p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition cursor-pointer ${
                 isSyncing ? 'animate-spin text-emerald-400' : ''
               }`}
-              title="Force Sync with xLaunch Cluster"
+              title="Force Sync with Latch Cluster"
             >
               <RefreshCw className="w-3 h-3" />
             </button>

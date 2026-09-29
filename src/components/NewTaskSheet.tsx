@@ -106,7 +106,7 @@ export const NewTaskSheet: React.FC<NewTaskSheetProps> = ({
             <div>
               <h3 className="font-bold text-base text-white">Launch Agent Orchestration</h3>
               <p className="text-xs text-slate-400">
-                {isOnline ? 'Direct dispatch to xLaunch cluster' : '⚡ Offline: will queue and sync on connect'}
+                {isOnline ? 'Direct dispatch to Latch cluster' : '⚡ Offline: will queue and sync on connect'}
               </p>
             </div>
           </div>

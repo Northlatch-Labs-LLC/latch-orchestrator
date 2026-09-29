@@ -120,7 +120,7 @@ export class NotificationService {
           body,
           icon: '/icon.svg',
           badge: '/pwa-192x192.png',
-          tag: options?.taskId || 'xlaunch_general',
+          tag: options?.taskId || 'latch_general',
         });
       } catch {
         // Notification constructor may fail inside some sandboxes, fallback safely

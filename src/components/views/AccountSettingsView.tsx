@@ -18,7 +18,7 @@ import {
   Laptop,
 } from 'lucide-react';
 import { HarnessClusterConfig, SecurityConfig, ThemeMode, UserAccount } from '../../types';
-import { XLaunchLogo } from '../XLaunchLogo';
+import { LatchLogo } from '../LatchLogo';
 
 interface AccountSettingsViewProps {
   userAccount: UserAccount;
@@ -80,7 +80,7 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
             <span>← Back to Dashboard</span>
           </button>
           <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-            xLaunch Enterprise
+            Latch Enterprise
           </span>
         </div>
       )}
@@ -355,9 +355,9 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
                   <Server className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-xs text-white">xLaunch Gateway</h3>
+                  <h3 className="font-bold text-xs text-white">Latch Gateway</h3>
                   <p className="text-[10px] text-slate-400 font-mono">
-                    {clusterConfig.isDemoMode ? 'agent.xlaunch.work' : 'Enterprise Endpoint'}
+                    {clusterConfig.isDemoMode ? 'latch.gridframes.app' : 'Enterprise Endpoint'}
                   </p>
                 </div>
               </div>

@@ -1,17 +1,17 @@
 import React from 'react';
 
-interface XLaunchLogoProps {
+interface LatchLogoProps {
   size?: number;
   className?: string;
   glow?: boolean;
 }
 
 /**
- * Pixel-accurate vector replica of the xLaunch chevron pixel emblem
+ * Latch mark
  * Two opposing chevron brackets formed of isometric 16-bit terminal green pixel cubes:
  * > < forming the iconic "X" mark.
  */
-export const XLaunchLogo: React.FC<XLaunchLogoProps> = ({
+export const LatchLogo: React.FC<LatchLogoProps> = ({
   size = 32,
   className = '',
   glow = true,
@@ -61,16 +61,16 @@ export const XLaunchLogo: React.FC<XLaunchLogoProps> = ({
   );
 };
 
-export const XLaunchWordmark: React.FC<{ size?: 'sm' | 'md' | 'lg' }> = ({ size = 'md' }) => {
+export const LatchWordmark: React.FC<{ size?: 'sm' | 'md' | 'lg' }> = ({ size = 'md' }) => {
   const isSm = size === 'sm';
   const isLg = size === 'lg';
 
   return (
     <div className="flex items-center gap-2 select-none">
-      <XLaunchLogo size={isSm ? 22 : isLg ? 34 : 26} />
+      <LatchLogo size={isSm ? 22 : isLg ? 34 : 26} />
       <div className="flex items-center">
         <span className={`font-mono font-bold tracking-tight text-white ${isSm ? 'text-xs' : isLg ? 'text-lg' : 'text-sm'}`}>
-          xlaunch
+          latch
         </span>
         <span className="text-emerald-400 font-mono font-bold">.work</span>
       </div>

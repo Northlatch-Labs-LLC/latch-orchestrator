@@ -1,11 +1,10 @@
 /**
- * SignInView — the app's front door. The orchestrator is token-gated in
- * production (fail-closed), so the operator signs in here once: the token is
- * validated against the live cluster before anything is stored, then the app
- * unlocks. Demo Mode stays available with zero credentials.
+ * SignInView — the front door. Email + password (readable words, not tokens):
+ * validated against the live cluster's /auth/login before anything unlocks.
+ * Demo Mode stays for the zero-credential tour.
  */
 import React, { useState } from 'react';
-import { Fingerprint, Loader2, Lock, ShieldCheck, Wifi, XCircle } from 'lucide-react';
+import { Fingerprint, Loader2, Lock, Mail, ShieldCheck, XCircle } from 'lucide-react';
 
 import { HarnessClusterConfig } from '../../types';
 import { StorageService } from '../../services/storage';
@@ -18,48 +17,54 @@ interface Props {
 
 export function SignInView({ onSignedIn }: Props) {
   const existing = StorageService.getClusterConfig();
-  const [endpoint, setEndpoint] = useState(existing.endpoint || DEFAULT_ENDPOINT);
-  const [token, setToken] = useState('');
-  const [busy, setBusy] = useState<'' | 'connect' | 'demo'>('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const connect = async (e: React.FormEvent) => {
+  const signIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    const trimmedEndpoint = endpoint.trim().replace(/\/+$/, '');
-    const trimmedToken = token.trim();
-    if (!trimmedEndpoint || !trimmedToken) {
-      setError('Endpoint and operator token are both required.');
+    if (!email.trim() || !password) {
+      setError('Email and password are both required.');
       return;
     }
-    setBusy('connect');
+    setBusy(true);
+    const endpoint = (existing.endpoint || DEFAULT_ENDPOINT).replace(/\/+$/, '');
     try {
-      // Validate BEFORE storing: a bad token must never unlock the app.
-      const res = await fetch(`${trimmedEndpoint}/cluster`, {
-        headers: { authorization: `Bearer ${trimmedToken}` },
-        signal: AbortSignal.timeout(8000),
+      const res = await fetch(`${endpoint}/auth/login`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password }),
       });
       if (!res.ok) {
-        setError(res.status === 401
-          ? 'Token rejected by the cluster (401). Check the operator token.'
-          : `Cluster answered ${res.status} — check the endpoint URL.`);
-        setBusy('');
+        const detail = await res.json().catch(() => ({} as { error?: string }));
+        setError(res.status === 423
+          ? 'Too many attempts — locked for 5 minutes.'
+          : detail.error || `Sign-in failed (${res.status}).`);
+        setBusy(false);
         return;
       }
-      const base = { ...existing, endpoint: trimmedEndpoint, apiKey: trimmedToken, isDemoMode: false, authMode: 'operator' as const };
-      StorageService.saveClusterConfig(base);
-      onSignedIn(base);
+      const { token } = await res.json() as { token: string };
+      const cfg: HarnessClusterConfig = {
+        ...existing,
+        endpoint,
+        apiKey: token,
+        isDemoMode: false,
+        authMode: 'operator',
+      };
+      StorageService.saveClusterConfig(cfg);
+      onSignedIn(cfg);
     } catch (err) {
-      setError(`Cannot reach ${trimmedEndpoint} — ${err instanceof Error ? err.message : 'network error'}`);
-      setBusy('');
+      setError(`Cannot reach ${endpoint} — ${err instanceof Error ? err.message : 'network error'}`);
+      setBusy(false);
     }
   };
 
   const demo = () => {
-    const base = { ...existing, authMode: 'demo' as const, isDemoMode: true };
-    StorageService.saveClusterConfig(base);
-    setBusy('demo');
-    onSignedIn(base);
+    const cfg = { ...existing, authMode: 'demo' as const, isDemoMode: true };
+    StorageService.saveClusterConfig(cfg);
+    onSignedIn(cfg);
   };
 
   return (
@@ -73,16 +78,16 @@ export function SignInView({ onSignedIn }: Props) {
           <p className="text-xs text-slate-400 font-mono mt-1">AI workforce command surface</p>
         </div>
 
-        <form onSubmit={connect} className="space-y-4">
+        <form onSubmit={signIn} className="space-y-4">
           <div>
             <label className="text-[11px] text-slate-400 font-mono block mb-1.5 flex items-center gap-1.5">
-              <Wifi className="w-3 h-3" /> CLUSTER ENDPOINT
+              <Mail className="w-3 h-3" /> EMAIL
             </label>
             <input
-              type="url"
-              value={endpoint}
-              onChange={e => setEndpoint(e.target.value)}
-              placeholder={DEFAULT_ENDPOINT}
+              type="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              placeholder="you@northlatch.com"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
@@ -92,21 +97,15 @@ export function SignInView({ onSignedIn }: Props) {
 
           <div>
             <label className="text-[11px] text-slate-400 font-mono block mb-1.5 flex items-center gap-1.5">
-              <Lock className="w-3 h-3" /> OPERATOR TOKEN
+              <Lock className="w-3 h-3" /> PASSWORD
             </label>
             <input
               type="password"
-              value={token}
-              onChange={e => setToken(e.target.value)}
-              placeholder="orch_…"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              placeholder="your passphrase"
               className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white focus:border-cyan-500 focus:outline-none"
             />
-            <p className="text-[10px] text-slate-500 mt-1.5 font-mono">
-              Issued at deploy time — gf-host: /data/latch-orchestrator/.env
-            </p>
           </div>
 
           {error && (
@@ -118,11 +117,11 @@ export function SignInView({ onSignedIn }: Props) {
 
           <button
             type="submit"
-            disabled={busy !== ''}
+            disabled={busy}
             className="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 font-bold text-sm transition cursor-pointer flex items-center justify-center gap-2"
           >
-            {busy === 'connect' ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-            {busy === 'connect' ? 'Verifying token…' : 'Sign in'}
+            {busy === true ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
+            {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
 
@@ -135,8 +134,7 @@ export function SignInView({ onSignedIn }: Props) {
         <button
           type="button"
           onClick={demo}
-          disabled={busy !== ''}
-          className="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 border border-slate-700 text-slate-300 font-medium text-sm transition cursor-pointer"
+          className="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-medium text-sm transition cursor-pointer"
         >
           Continue in Demo Mode
         </button>

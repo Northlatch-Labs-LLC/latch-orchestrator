@@ -23,7 +23,7 @@ export class BiometricService {
   /**
    * Authenticate using real WebAuthn if available, or simulate enterprise biometric verification
    */
-  static async authenticate(reason: string = 'Unlock xLaunch Agent Harness'): Promise<{
+  static async authenticate(reason: string = 'Unlock Latch Orchestrator'): Promise<{
     success: boolean;
     method: 'webauthn' | 'simulated_biometric' | 'pin';
     error?: string;

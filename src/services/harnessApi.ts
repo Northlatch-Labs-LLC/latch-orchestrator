@@ -93,7 +93,7 @@ export class HarnessApiService {
     if (syncedCount > 0) {
       NotificationService.sendPush(
         'Offline Sync Completed',
-        `Successfully synchronized ${syncedCount} queued action(s) with xLaunch cluster.`,
+        `Successfully synchronized ${syncedCount} queued action(s) with Latch cluster.`,
         'success'
       );
     }
