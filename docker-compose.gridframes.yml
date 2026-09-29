@@ -32,13 +32,14 @@ services:
       PORT: "8785"
       APP_ORIGIN: https://latch.gridframes.app
       DATA_DIR: /data
-      # Demo cluster: the REAL harness binary runs against the local mock
-      # gateway (profile demo) — full product loop, zero credentials.
-      # Production: LATCH_GATEWAY_URL=https://gateway.xlaunch.work + key.
+      # Model gateway: production endpoint only. The demo-profile mock
+      # gateway ran on this box until 2026-09-29 (founder order: removed).
+      # Live task execution needs LATCH_API_KEY set to the unified
+      # gateway key in /data/latch-orchestrator/.env.
       EXECUTOR: ${EXECUTOR:-latch}
       LATCH_BIN: /usr/local/bin/latch-harness
-      LATCH_GATEWAY_URL: ${LATCH_GATEWAY_URL:-http://latch-mock-gateway:8787}
-      LATCH_API_KEY: ${LATCH_API_KEY:-latch-key-pro}
+      LATCH_GATEWAY_URL: ${LATCH_GATEWAY_URL:-https://gateway.xlaunch.work}
+      LATCH_API_KEY: ${LATCH_API_KEY:-}
     volumes:
       - orchdata:/data
     networks:
@@ -64,26 +65,3 @@ services:
         limits:
           cpus: "1.5"
           memory: 1536m
-
-  # Demo-profile metered gateway — the SAME contract as the production
-  # gateway (401 without key, metered completions, spend caps). Proves the
-  # full product loop without credentials; remove the profile for
-  # production-only deploys.
-  latch-mock-gateway:
-    image: localhost:5000/northlatch/latch-orchestrator:1.0.0
-    container_name: latch-mock-gateway
-    restart: unless-stopped
-    logging: *default-logging
-    command: ["npx", "tsx", "scripts/latch-mock-gateway.mts"]
-    environment:
-      LATCH_MOCK_PORT: "8787"
-      LATCH_MOCK_SESSION_CAP_USD: "5"
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/v1/models').then(r=>process.exit(r.status===401?0:1)).catch(()=>process.exit(1))"]
-      interval: 15s
-      timeout: 5s
-      retries: 5
-    networks:
-      - default
-    profiles:
-      - demo

@@ -14,12 +14,12 @@ if [ ! -f "$ENV_FILE" ]; then
   cat > "$ENV_FILE" <<EOF
 ORCHESTRATOR_API_KEY=$ORCH_TOKEN
 EXECUTOR=latch
-LATCH_GATEWAY_URL=http://latch-mock-gateway:8787
-LATCH_API_KEY=latch-key-pro
+LATCH_GATEWAY_URL=https://gateway.xlaunch.work
 EOF
   chmod 600 "$ENV_FILE"
   echo "operator token (save it — this is the app's key):"
   echo "  $ORCH_TOKEN"
+  echo "NOTE: set LATCH_API_KEY=<unified gateway key> in $ENV_FILE for live task execution."
 fi
 
 echo "building image (includes PWA build + latch-harness SEA binary)"
@@ -30,8 +30,8 @@ docker build -t localhost:5000/northlatch/latch-orchestrator:1.0.0 \
 echo "pushing to local registry (restart-safe)"
 docker push localhost:5000/northlatch/latch-orchestrator:1.0.0 || echo "(registry push skipped)"
 
-echo "starting stack (demo profile: local metered mock gateway)"
-docker compose --env-file "$ENV_FILE" -f docker-compose.gridframes.yml --profile demo up -d
+echo "starting stack (orchestrator only — mock gateway removed 2026-09-29)"
+docker compose --env-file "$ENV_FILE" -f docker-compose.gridframes.yml up -d --remove-orphans
 
 echo "waiting for health"
 sleep 8
