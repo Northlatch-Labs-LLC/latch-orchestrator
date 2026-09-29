@@ -388,7 +388,7 @@ export const DEFAULT_CLUSTER: HarnessClusterConfig = {
   endpoint: 'https://latch.xlaunch.work/api/v1',
   isDemoMode: true,
   apiKey: 'xl_live_demotoken_7f92b4981a',
-  authMode: 'signin',
+  authMode: 'demo',
   clusterRegion: 'Local Control Plane (127.0.0.1)',
   status: 'connected',
   lastPingMs: 24,
@@ -518,7 +518,16 @@ export class StorageService {
   static getClusterConfig(): HarnessClusterConfig {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.CLUSTER);
-      return data ? { ...DEFAULT_CLUSTER, ...JSON.parse(data) } : DEFAULT_CLUSTER;
+      if (!data) return DEFAULT_CLUSTER;
+      const cfg = { ...DEFAULT_CLUSTER, ...JSON.parse(data) };
+      // The product opens straight in. A stored 'signin' mode from the old
+      // gated builds is migrated to local mode; the operator sign-in screen
+      // is reachable only from Account → "Sign in as operator".
+      if (cfg.authMode === 'signin' && !cfg.apiKey) {
+        cfg.authMode = 'demo';
+        this.saveClusterConfig(cfg);
+      }
+      return cfg;
     } catch {
       return DEFAULT_CLUSTER;
     }

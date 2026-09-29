@@ -63,7 +63,7 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
 
   const handleSaveCluster = (e: React.FormEvent) => {
     e.preventDefault();
-    onUpdateCluster({ endpoint: customEndpoint, apiKey: customKey, isDemoMode: false, authMode: customKey ? 'operator' : 'signin' });
+    onUpdateCluster({ endpoint: customEndpoint, apiKey: customKey, isDemoMode: false, authMode: customKey ? 'operator' : 'demo' });
     setSavedCluster(true);
     setTimeout(() => setSavedCluster(false), 2000);
   };
@@ -330,22 +330,33 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
       {/* SECTION 3: CLUSTER SETTINGS */}
       {activeSection === 'cluster' && (
         <div className="space-y-3.5 animate-in fade-in duration-150">
-          {/* Session: who the app is attached as, and the way out. */}
+          {/* Session: who the app is attached as. The app always opens in;
+              operator sign-in is an explicit choice here, never a boot gate. */}
           <div className="p-4 rounded-3xl bg-slate-900 border border-slate-800">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-xs text-white">Session</h3>
                 <p className="text-[10px] text-slate-400 font-mono mt-0.5">
-                  {clusterConfig.isDemoMode ? 'Demo mode — local simulation' : 'Signed in as operator'}
+                  {clusterConfig.isDemoMode ? 'Local mode — this device' : 'Signed in as operator'}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => onUpdateCluster({ apiKey: '', isDemoMode: true, authMode: 'signin' })}
-                className="px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-500/20 text-xs font-mono font-medium transition cursor-pointer"
-              >
-                Sign out
-              </button>
+              {clusterConfig.isDemoMode ? (
+                <button
+                  type="button"
+                  onClick={() => onUpdateCluster({ isDemoMode: false, authMode: 'signin' })}
+                  className="px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/20 text-xs font-mono font-medium transition cursor-pointer"
+                >
+                  Sign in as operator
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onUpdateCluster({ apiKey: '', isDemoMode: true, authMode: 'demo' })}
+                  className="px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-500/20 text-xs font-mono font-medium transition cursor-pointer"
+                >
+                  Sign out
+                </button>
+              )}
             </div>
           </div>
           <div className="p-4 rounded-3xl bg-slate-900 border border-slate-800 space-y-3.5">
@@ -357,7 +368,7 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
                 <div>
                   <h3 className="font-bold text-xs text-white">Latch Gateway</h3>
                   <p className="text-[10px] text-slate-400 font-mono">
-                    {clusterConfig.isDemoMode ? 'latch.gridframes.app' : 'Enterprise Endpoint'}
+                    {clusterConfig.isDemoMode ? 'latch.xlaunch.work' : 'Enterprise Endpoint'}
                   </p>
                 </div>
               </div>

@@ -269,10 +269,9 @@ export default function App() {
 
   const unreadNotifsCount = notifications.filter(n => !n.isRead).length;
 
-  // Auth gate: the app opens locked. The operator signs in once (the token is
-  // validated against the live cluster inside SignInView before anything is
-  // stored); demo mode stays available with zero credentials. Sign-out returns
-  // here with the token cleared.
+  // Operator sign-in is NEVER shown at boot — the product opens straight in
+  // (local cluster). This renders only when the user explicitly chooses
+  // "Sign in as operator" from Account; sign-out returns to local mode.
   if (clusterConfig.authMode === 'signin') {
     return <SignInView onSignedIn={cfg => setClusterConfig(cfg)} />;
   }
