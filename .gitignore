@@ -3,3 +3,8 @@ dist
 server/data
 *.log
 .env
+android/app/build/outputs
+android/.gradle
+android/local.properties
+latch-release.keystore
+android/app/release-signing.properties
