@@ -20,6 +20,7 @@ COPY src ./src
 COPY public ./public
 COPY server ./server
 COPY scripts ./scripts
+COPY admin ./admin
 COPY dev.mjs ./
 RUN npm run build
 
