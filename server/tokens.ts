@@ -13,6 +13,8 @@ export interface DeviceToken {
   label: string;
   createdAt: string;
   revokedAt?: string;
+  /** Session/device expiry epoch ms (password sessions: 30 days). */
+  expiresAt?: number;
 }
 
 interface TokenFile {
@@ -66,7 +68,9 @@ export class TokenStore {
 
   /** Valid, non-revoked device credential? */
   isDevice(key: string): boolean {
-    return this.tokens.some(t => !t.revokedAt && safeEqual(key, t.token));
+    return this.tokens.some(
+      t => !t.revokedAt && (!t.expiresAt || t.expiresAt > Date.now()) && safeEqual(key, t.token),
+    );
   }
 
   valid(key: string): boolean {
@@ -75,6 +79,19 @@ export class TokenStore {
 
   isMasterKey(key: string): boolean {
     return this.isMaster(key);
+  }
+
+  /** Issue a password-session token with a TTL (v1 Step 2). */
+  issueSession(label: string, ttlMs: number): DeviceToken {
+    const token: DeviceToken = {
+      token: `latch_${randomBytes(24).toString("hex")}`,
+      label: `session:${label}`,
+      createdAt: new Date().toISOString(),
+      expiresAt: Date.now() + ttlMs,
+    };
+    this.tokens.push(token);
+    this.persist();
+    return token;
   }
 
   issue(label: string): DeviceToken {

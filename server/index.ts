@@ -29,6 +29,7 @@ import { HarnessType, OrchestrationTask, PendingAction } from './types';
 import { Store } from './store';
 import { TaskRunner } from './runner';
 import { TokenStore } from './tokens';
+import { PasswordAuth } from './auth';
 import { AGENT_NAMES, canonicalSteps, pickExecutor } from './executors';
 
 const PORT = Number(process.env.PORT || 8785);
@@ -39,6 +40,7 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 
 const store = new Store();
 const tokens = new TokenStore(store.dir);
+const passwordAuth = PasswordAuth.fromEnv(tokens);
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '2mb' }));
@@ -88,6 +90,8 @@ function authorized(req: Request): boolean {
 }
 
 app.use('/api/v1', (req, res, next) => {
+  // The login route authenticates itself (password + rate limit).
+  if (req.path === '/auth/login') { next(); return; }
   if (!authorized(req)) {
     res.status(401).json({ error: 'invalid or missing api key' });
     return;
@@ -421,6 +425,24 @@ api.get('/audit', (_req, res) => {
   res.json({ chainOk: ok, records: count, tail: store.auditRecords(200) });
 });
 
+
+
+// ---- password login (v1 Step 2) — the human front door -------------------------
+api.post('/auth/login', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!passwordAuth) {
+    res.status(503).json({ error: 'password login not configured (OPERATOR_EMAIL/OPERATOR_PASSWORD)' });
+    return;
+  }
+  const result = passwordAuth.login((req.body || {}).email, (req.body || {}).password, ip);
+  if (result.ok) {
+    res.status(200).json({ token: result.token, expiresAt: result.expiresAt });
+    return;
+  }
+  res.status(result.locked ? 423 : 401).json({
+    error: result.locked ? 'too many attempts — locked for 5 minutes' : 'invalid email or password',
+  });
+});
 
 api.get('/stream', (req, res) => {
   res.writeHead(200, {

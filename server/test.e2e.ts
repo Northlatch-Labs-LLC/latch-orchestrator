@@ -57,6 +57,8 @@ async function main() {
       DATA_DIR: dataDir,
       EXECUTOR: 'simulation',
       ORCHESTRATOR_API_KEY: 'testkey_e2e',
+      OPERATOR_EMAIL: 'founder@northlatch.com',
+      OPERATOR_PASSWORD: 'harbor-lantern-vintage-42',
       ALLOW_DEMO_KEY: 'true',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -213,6 +215,21 @@ async function main() {
   const notifs = await req('GET', '/notifications');
   check('notifications accumulated', notifs.json.length >= 3);
 
+  // 13. password auth (v1 Step 2)
+  {
+    const noH = { 'content-type': 'application/json' };
+    const good = await req('POST', '/auth/login', { email: 'founder@northlatch.com', password: 'harbor-lantern-vintage-42' }, noH);
+    check('password login succeeds', good.status === 200 && typeof good.json.token === 'string');
+    const authed = await fetch(BASE + '/tasks', { headers: { authorization: `Bearer ${good.json.token}` } });
+    check('session token authorizes /tasks', authed.status === 200);
+    const bad = await req('POST', '/auth/login', { email: 'founder@northlatch.com', password: 'wrong-one' }, noH);
+    const bad2 = await req('POST', '/auth/login', { email: 'founder@northlatch.com', password: 'wrong-two' }, noH);
+    const bad3 = await req('POST', '/auth/login', { email: 'founder@northlatch.com', password: 'wrong-three' }, noH);
+    check('three bad passwords trigger lockout', bad.status === 401 && bad2.status === 401 && bad3.status === 423, `got ${bad.status}/${bad2.status}/${bad3.status}`);
+    const garbage = await fetch(BASE + '/tasks', { headers: { authorization: 'Bearer latch_garbage' } });
+    check('garbage session token rejected', garbage.status === 401);
+  }
+
   // 11. audit tamper detection (direct file edit breaks the chain)
   child.kill('SIGTERM');
   child = null;
@@ -236,6 +253,8 @@ async function main() {
       return Array.isArray(state.tasks) && state.tasks.length >= 5;
     } catch { return false; }
   })());
+
+
 }
 
 main()
