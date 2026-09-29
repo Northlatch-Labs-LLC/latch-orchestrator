@@ -56,3 +56,13 @@ Nothing product-shaping gets decided silently. New entries on top.
   (timing-safe compare). Admin can list (masked) and revoke.
 - **EC-4** Expo app scans via expo-camera BarcodeScanner on the sign-in
   screen ("Scan pairing QR" primary, manual paste secondary).
+
+## 2026-09-29 (FP-3 execution)
+
+- **EC-9** Desktop build fix: pnpm hoisted mode never nested
+  `brace-expansion@1` under `@electron/asar`'s bundled `minimatch@3`, which
+  fell through to the incompatible hoisted v4 ("expand is not a function"
+  during asar repack). Fixed by planting brace-expansion@1.1.12 (+ its two
+  deps) at the conflict point. Hand-planted node_modules is lost on the next
+  full install — the durable fix is a pnpm override / hoisting pattern, to
+  land with the next engine commit.
