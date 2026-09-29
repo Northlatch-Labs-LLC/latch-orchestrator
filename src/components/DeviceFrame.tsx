@@ -22,6 +22,18 @@ export const DeviceFrame: React.FC<DeviceFrameProps> = ({
 }) => {
   const isDark = theme === 'dark';
 
+  // Production ships fullscreen: no simulator chrome, no platform toggles —
+  // the app IS the surface. The framed simulator exists for local dev only.
+  if (import.meta.env.PROD) {
+    return (
+      <div className={`min-h-screen w-full flex flex-col transition-colors duration-300 ${
+        isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-100 text-slate-900'
+      }`}>
+        {children}
+      </div>
+    );
+  }
+
   return (
     <div
       className={`min-h-screen w-full flex flex-col items-center justify-start transition-colors duration-300 ${

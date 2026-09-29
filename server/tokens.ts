@@ -19,7 +19,8 @@ interface TokenFile {
   tokens: DeviceToken[];
 }
 
-const GRANT_TTL_MS = 10 * 60 * 1000;
+// Onboarding convenience knob (EC-5): grant TTL in minutes via env, default 10.
+const GRANT_TTL_MS = Number(process.env.LATCH_PAIRING_TTL_MIN || 10) * 60 * 1000;
 
 function safeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;

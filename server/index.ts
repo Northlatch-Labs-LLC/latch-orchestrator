@@ -88,9 +88,6 @@ function authorized(req: Request): boolean {
 }
 
 app.use('/api/v1', (req, res, next) => {
-  // Pairing redeem is open by design: the single-use grant secret IS the
-  // credential (10-min TTL). Everything else requires master/device token.
-  if (req.path === '/pairing/redeem') { next(); return; }
   if (!authorized(req)) {
     res.status(401).json({ error: 'invalid or missing api key' });
     return;
@@ -425,52 +422,6 @@ api.get('/audit', (_req, res) => {
 });
 
 
-// ---- pairing + admin (FR-1/FR-2, EC-2/EC-3) -----------------------------------
-
-// Unauthenticated by design: the grant secret IS the credential (single-use, 10 min).
-api.post('/pairing/redeem', (req, res) => {
-  const { pairingId, secret, label } = req.body || {};
-  if (typeof pairingId !== 'string' || typeof secret !== 'string') {
-    res.status(400).json({ error: 'pairingId and secret are required' });
-    return;
-  }
-  const device = tokens.redeem(pairingId, secret, typeof label === 'string' && label ? label : 'device');
-  if (!device) {
-    res.status(401).json({ error: 'pairing grant invalid, expired, or already used' });
-    return;
-  }
-  res.status(201).json({ token: device.token, label: device.label, endpoint: '/api/v1' });
-});
-
-api.post('/pairing', (req, res) => {
-  if (!tokens.isMasterKey(String((req.get('authorization') || '').replace(/^Bearer\s+/i, '').trim()))) {
-    res.status(403).json({ error: 'only the master token can create pairing grants' });
-    return;
-  }
-  const grant = tokens.createGrant();
-  res.status(201).json(grant);
-});
-
-api.get('/admin/tokens', (req, res) => {
-  const key = String((req.get('authorization') || '').replace(/^Bearer\s+/i, '').trim() || (req.query.api_key as string | undefined) || '');
-  if (!tokens.isMasterKey(key)) {
-    res.status(403).json({ error: 'admin: master token required' });
-    return;
-  }
-  res.json({ master: Boolean(process.env.ORCHESTRATOR_API_KEY), devices: tokens.list() });
-});
-
-api.post('/admin/tokens/revoke', (req, res) => {
-  const key = String((req.get('authorization') || '').replace(/^Bearer\s+/i, '').trim());
-  if (!tokens.isMasterKey(key)) {
-    res.status(403).json({ error: 'admin: master token required' });
-    return;
-  }
-  const target = String((req.body || {}).token || '');
-  if (!target) { res.status(400).json({ error: 'token (or prefix) required' }); return; }
-  res.json({ revoked: tokens.revoke(target) });
-});
-
 api.get('/stream', (req, res) => {
   res.writeHead(200, {
     'Content-Type': 'text/event-stream',
@@ -507,10 +458,10 @@ app.get('/healthz', (_req, res) => {
 // Production: serve the built PWA from this same origin (no CORS surface,
 // one container, SSE-first). Dev keeps vite :3000 as the web surface.
 if (IS_PROD) {
-  const admin = path.join(import.meta.dirname, '..', 'admin');
-  app.use(express.static(admin));
+  const dist = path.join(import.meta.dirname, '..', 'dist');
+  app.use(express.static(dist));
   app.get(/^\/(?!api\/).*/, (_req, res) => {
-    res.sendFile(path.join(admin, 'index.html'));
+    res.sendFile(path.join(dist, 'index.html'));
   });
 }
 
