@@ -3,6 +3,18 @@
 Founder-ratified decisions (FR) vs engineering calls I made and logged (EC).
 Nothing product-shaping gets decided silently. New entries on top.
 
+## 2026-09-29
+
+- **FR-3** Infrastructure ownership (founder ruling, verbatim intent):
+  gridframes.app is a **service provider**, NOT Northlatch infrastructure.
+  Latch is a Northlatch solution and must run under its own **NEW Northlatch
+  team account** on the provider. The existing team accounts — **Northlatch
+  Ops** and **Northlatch Labs** — are at their resource-allocation max and
+  must NOT host Latch. The current deployment (Latch containers on the
+  provider's shared edge host, shared registry namespace, shared deploy keys,
+  shared wildcard DNS) violates this ruling: migrate Latch to the new account,
+  then remove every Latch artifact from the shared host.
+
 ## 2026-09-28
 
 - **FR-1** `latch.gridframes.app` = desktop admin console (founder chose over
