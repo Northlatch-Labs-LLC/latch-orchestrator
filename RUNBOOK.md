@@ -14,7 +14,10 @@
   binary baked in).
 
 ## Your credentials (unchanged)
-- Email: founder@northlatch.com / Password: copper-falcon-meadow-77
+- Email: founder@northlatch.com / Password: **known only to the founder** —
+  set and rotated by the founder in the gridframes dashboard (Orchestrator →
+  project latch → service latch-orchestrator → env → OPERATOR_PASSWORD),
+  never created, seen, stored, or transmitted by the agent.
 - Rotate: update the service env on gridframes (Orchestrator → project
   latch → service latch-orchestrator → env) and restart the service.
 - Android signing: card on the Mac Desktop (LATCH-ANDROID-SIGNING.txt).
