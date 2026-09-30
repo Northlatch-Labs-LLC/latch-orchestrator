@@ -311,12 +311,13 @@ export default function App() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsNotifDrawerOpen(true)}
-              className="relative p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
+              aria-label={unreadNotifsCount > 0 ? `Notifications, ${unreadNotifsCount} unread` : 'Notifications'}
+              className="relative p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70"
               title="Push Notifications"
             >
               <Bell className="w-3.5 h-3.5" />
               {unreadNotifsCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-[8px] font-bold text-white flex items-center justify-center animate-pulse">
+                <span aria-hidden="true" className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-[8px] font-bold text-white flex items-center justify-center animate-pulse">
                   {unreadNotifsCount}
                 </span>
               )}

@@ -64,7 +64,8 @@ export const OneHandedControls: React.FC<OneHandedControlsProps> = ({
       <button
         key={item.tab}
         onClick={() => handleTabSelect(item.tab)}
-        className={`relative flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all cursor-pointer select-none group min-h-[50px] ${
+        aria-current={isActive ? 'page' : undefined}
+        className={`relative flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all cursor-pointer select-none group min-h-[50px] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 ${
           isActive
             ? 'text-emerald-400 font-bold'
             : 'text-slate-400 hover:text-slate-200 active:scale-95'
@@ -119,7 +120,7 @@ export const OneHandedControls: React.FC<OneHandedControlsProps> = ({
             triggerHaptic();
             onOpenNewTask();
           }}
-          className="relative flex items-center justify-center w-13 h-13 rounded-full bg-gradient-to-tr from-emerald-500 via-teal-400 to-cyan-400 text-slate-950 shadow-[0_10px_25px_-5px_rgba(16,185,129,0.5),0_0_15px_rgba(20,184,166,0.3)] hover:scale-105 active:scale-90 transition-all cursor-pointer group border-4 border-slate-950 focus:outline-none"
+          className="relative flex items-center justify-center w-13 h-13 rounded-full bg-gradient-to-tr from-emerald-500 via-teal-400 to-cyan-400 text-slate-950 shadow-[0_10px_25px_-5px_rgba(16,185,129,0.5),0_0_15px_rgba(20,184,166,0.3)] hover:scale-105 active:scale-90 transition-all cursor-pointer group border-4 border-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
           title="Launch New Work Task"
         >
           {/* Ambient Breathing Ring */}
@@ -130,25 +131,27 @@ export const OneHandedControls: React.FC<OneHandedControlsProps> = ({
       </div>
 
       {/* Symmetrical Ergonomic Navigation Dock */}
-      <nav className="w-full bg-slate-900/95 backdrop-blur-xl border-t border-slate-800/90 px-3 py-1.5 flex items-center justify-between shadow-2xl safe-bottom">
+      <nav aria-label="Primary" className="w-full bg-slate-900/95 backdrop-blur-xl border-t border-slate-800/90 px-3 py-1.5 flex items-center justify-between shadow-2xl safe-bottom">
         {/* Left Section: Home & Tasks (50% of remainder width) */}
         <div className="flex-1 grid grid-cols-2 gap-1 items-center">
           {navLeft.map(renderNavItem)}
         </div>
 
         {/* Center Gap for Launch Button: Fixed 64px width, Dead Center */}
-        <div
+        <button
+          type="button"
+          aria-label="Launch new task"
           onClick={() => {
             triggerHaptic();
             onOpenNewTask();
           }}
-          className="w-16 shrink-0 flex flex-col items-center justify-end pb-0.5 cursor-pointer group"
+          className="w-16 shrink-0 flex flex-col items-center justify-end pb-0.5 cursor-pointer group bg-transparent border-0 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70"
           title="Launch New Work Task"
         >
           <span className="text-[10px] font-bold tracking-wider text-emerald-400 uppercase font-mono mt-7 group-hover:text-emerald-300 transition-colors">
             Launch
           </span>
-        </div>
+        </button>
 
         {/* Right Section: Fleet & Gates (50% of remainder width) */}
         <div className="flex-1 grid grid-cols-2 gap-1 items-center">
