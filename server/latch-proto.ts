@@ -11,6 +11,7 @@
  * Probe (no orchestrator required):
  *   LATCH_GATEWAY_URL=… LATCH_API_KEY=… tsx server/latch-proto.ts probe
  */
+import path from "node:path";
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { createInterface } from 'node:readline';
@@ -37,8 +38,11 @@ export class LatchProtoClient {
   private findBin(): string {
     const explicit = this.options.bin || process.env.LATCH_BIN;
     if (explicit) return explicit;
-    // Dev fallback: the runtime bundle in the latch checkout.
-    return '/Users/admin/Desktop/northlatch-harness/latch/dist/runtime/zcode/bin/zcode.mjs';
+    // Dev fallback: the installed product harness (latch SEA binary, kept
+    // current by scripts/install.sh from the ~/Desktop/latch repo). The old
+    // northlatch-harness checkout path predated the 2026-10-04 identity/auth
+    // fixes and served ZCode-branded prompts — do not point back at it.
+    return path.join(process.env.HOME || '', '.latch/bin/latch-harness');
   }
 
   start(): void {
