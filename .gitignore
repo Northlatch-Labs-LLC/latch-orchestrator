@@ -8,3 +8,7 @@ android/.gradle
 android/local.properties
 latch-release.keystore
 android/app/release-signing.properties
+
+# agent and ide session states
+.Jules/
+.jules/
